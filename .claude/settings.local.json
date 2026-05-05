@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mkdir -p 'C:/Users/Esteban/OneDrive/UVG/Semestre 5/Base de datos 1/proyecto2/database/init')",
+      "Bash(mkdir -p 'C:/Users/Esteban/OneDrive/UVG/Semestre 5/Base de datos 1/proyecto2/backend/src/db')",
+      "Bash(mkdir -p 'C:/Users/Esteban/OneDrive/UVG/Semestre 5/Base de datos 1/proyecto2/backend/src/routes')",
+      "Bash(mkdir -p 'C:/Users/Esteban/OneDrive/UVG/Semestre 5/Base de datos 1/proyecto2/backend/src/controllers')",
+      "Bash(mkdir -p 'C:/Users/Esteban/OneDrive/UVG/Semestre 5/Base de datos 1/proyecto2/backend/src/services')"
+    ]
+  }
+}
