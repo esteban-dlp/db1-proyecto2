@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useAuth } from '../App.jsx';
 import * as productSvc  from '../services/products.service.js';
 import * as categorySvc from '../services/categories.service.js';
 import Alert  from '../components/Alert.jsx';
@@ -7,10 +8,14 @@ import Modal  from '../components/Modal.jsx';
 const EMPTY = { nombre:'', descripcion:'', precio_venta:'', stock_actual:'', stock_minimo:'', id_categoria:'' };
 
 export default function Products() {
+  const { user } = useAuth();
+  const canWrite  = ['admin', 'gerente'].includes(user?.rol);
+  const canDelete = user?.rol === 'admin';
+
   const [products,   setProducts]   = useState([]);
   const [categories, setCategories] = useState([]);
   const [loading,    setLoading]    = useState(true);
-  const [modal,      setModal]      = useState(null);   // null | 'create' | 'edit' | 'delete'
+  const [modal,      setModal]      = useState(null);
   const [selected,   setSelected]   = useState(null);
   const [form,       setForm]       = useState(EMPTY);
   const [alert,      setAlert]      = useState({ type:'', msg:'' });
@@ -27,7 +32,7 @@ export default function Products() {
     finally { setLoading(false); }
   }
 
-  function showAlert(type, msg) { setAlert({ type, msg }); setTimeout(() => setAlert({ type:'', msg:'' }), 4000); }
+  function showAlert(type, msg) { setAlert({ type, msg }); setTimeout(() => setAlert({ type:'', msg:'' }), 5000); }
 
   function openCreate() { setForm(EMPTY); setModal('create'); }
   function openEdit(p)  { setSelected(p); setForm({ nombre: p.nombre, descripcion: p.descripcion||'', precio_venta: p.precio_venta, stock_actual: p.stock_actual, stock_minimo: p.stock_minimo, id_categoria: p.id_categoria }); setModal('edit'); }
@@ -64,7 +69,7 @@ export default function Products() {
     <div className="page">
       <div className="page-header">
         <h1 className="page-title">📦 Productos</h1>
-        <button className="btn btn-primary" onClick={openCreate}>+ Nuevo Producto</button>
+        {canWrite && <button className="btn btn-primary" onClick={openCreate}>+ Nuevo Producto</button>}
       </div>
 
       <Alert type={alert.type} message={alert.msg} onClose={() => setAlert({type:'',msg:''})} />
@@ -76,7 +81,8 @@ export default function Products() {
               <thead>
                 <tr>
                   <th>ID</th><th>Nombre</th><th>Categoría</th>
-                  <th>Precio</th><th>Stock Actual</th><th>Stock Mínimo</th><th>Estado</th><th>Acciones</th>
+                  <th>Precio</th><th>Stock Actual</th><th>Stock Mínimo</th><th>Estado</th>
+                  {canWrite && <th>Acciones</th>}
                 </tr>
               </thead>
               <tbody>
@@ -93,12 +99,14 @@ export default function Products() {
                         {p.stock_actual <= p.stock_minimo ? 'Stock bajo' : 'OK'}
                       </span>
                     </td>
-                    <td>
-                      <div className="flex gap-2">
-                        <button className="btn btn-secondary btn-sm" onClick={() => openEdit(p)}>✏️ Editar</button>
-                        <button className="btn btn-danger btn-sm"    onClick={() => openDelete(p)}>🗑️</button>
-                      </div>
-                    </td>
+                    {canWrite && (
+                      <td>
+                        <div className="flex gap-2">
+                          <button className="btn btn-secondary btn-sm" onClick={() => openEdit(p)}>✏️ Editar</button>
+                          {canDelete && <button className="btn btn-danger btn-sm" onClick={() => openDelete(p)}>🗑️</button>}
+                        </div>
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>
@@ -141,7 +149,8 @@ export default function Products() {
             <button className="btn btn-secondary" onClick={closeModal}>Cancelar</button>
             <button className="btn btn-danger" onClick={handleDelete}>Eliminar</button>
           </>}>
-          <p>¿Eliminar el producto <strong>{selected?.nombre}</strong>? Esta acción no se puede deshacer.</p>
+          <p>¿Eliminar el producto <strong>{selected?.nombre}</strong>?</p>
+          <p className="text-muted" style={{fontSize:13}}>Si el producto tiene ventas registradas, no podrá eliminarse.</p>
         </Modal>
       )}
     </div>

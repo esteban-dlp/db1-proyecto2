@@ -100,5 +100,5 @@ CREATE TABLE usuario (
     username      VARCHAR(50) NOT NULL UNIQUE,
     password_hash TEXT        NOT NULL,
     rol           VARCHAR(30) NOT NULL DEFAULT 'cajero'
-                              CHECK (rol IN ('admin','gerente','cajero'))
+                              CHECK (rol IN ('admin','gerente','cajero','bodeguero','reportes'))
 );

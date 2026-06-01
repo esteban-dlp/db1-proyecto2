@@ -1,0 +1,27 @@
+# Dependencias
+node_modules/
+backend/node_modules/
+frontend/node_modules/
+
+# Variables de entorno (mantener .env.example, ignorar .env)
+.env
+
+# Build del frontend
+frontend/dist/
+frontend/build/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Docker volumes locales
+pgdata/
+
+# Archivos del sistema operativo
+.DS_Store
+Thumbs.db
+
+# Archivos de mi editor / notas de trabajo
+.claude/
+*.notes.md
+PLAN.md

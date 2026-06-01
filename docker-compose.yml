@@ -3,7 +3,7 @@ version: '3.8'
 services:
   db:
     image: postgres:15-alpine
-    container_name: proy2_db
+    container_name: proy3_db
     environment:
       POSTGRES_USER: ${DB_USER}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
@@ -21,7 +21,7 @@ services:
 
   backend:
     build: ./backend
-    container_name: proy2_backend
+    container_name: proy3_backend
     environment:
       DB_USER: ${DB_USER}
       DB_PASSWORD: ${DB_PASSWORD}
@@ -40,7 +40,7 @@ services:
 
   frontend:
     build: ./frontend
-    container_name: proy2_frontend
+    container_name: proy3_frontend
     ports:
       - "3000:3000"
     depends_on:

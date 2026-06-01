@@ -2,17 +2,27 @@ import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../App.jsx';
 import api from '../services/api.js';
 
-const links = [
-  { to: '/',          label: 'Inicio' },
-  { to: '/products',  label: 'Productos' },
-  { to: '/customers', label: 'Clientes' },
-  { to: '/sales',     label: 'Ventas' },
-  { to: '/reports',   label: 'Reportes' },
+const ALL_LINKS = [
+  { to: '/',          label: 'Inicio',   roles: ['admin','gerente','cajero','bodeguero','reportes'] },
+  { to: '/products',  label: 'Productos',roles: ['admin','gerente','cajero','bodeguero','reportes'] },
+  { to: '/customers', label: 'Clientes', roles: ['admin','gerente','cajero'] },
+  { to: '/sales',     label: 'Ventas',   roles: ['admin','gerente','cajero'] },
+  { to: '/reports',   label: 'Reportes', roles: ['admin','gerente','reportes'] },
 ];
+
+const ROLE_LABELS = {
+  admin:     'Administrador',
+  gerente:   'Gerente',
+  cajero:    'Cajero',
+  bodeguero: 'Bodeguero',
+  reportes:  'Reportes',
+};
 
 export default function Navbar() {
   const { user, doLogout } = useAuth();
   const navigate           = useNavigate();
+
+  const links = ALL_LINKS.filter(l => l.roles.includes(user?.rol));
 
   async function handleLogout() {
     try { await api.post('/auth/logout'); } catch {}
@@ -42,7 +52,10 @@ export default function Navbar() {
       </div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
         <span style={{ color: '#93c5fd', fontSize: 13 }}>
-          {user?.username} ({user?.rol})
+          {user?.username}
+          <span style={{ marginLeft: 6, background: 'rgba(255,255,255,.15)', borderRadius: 4, padding: '1px 6px', fontSize: 11 }}>
+            {ROLE_LABELS[user?.rol] || user?.rol}
+          </span>
         </span>
         <button onClick={handleLogout} className="btn btn-secondary btn-sm">Salir</button>
       </div>

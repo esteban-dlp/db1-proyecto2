@@ -143,11 +143,19 @@ INSERT INTO empleado (nombres, apellidos, puesto, telefono, correo) VALUES
 ('Luz Marina',       'Zamora Toj',          '  Cajero',        '4401-0024', 'lzamora@ferr.gt'),
 ('Ernesto David',    'Ajú Velásquez',       'Administrador',   '4401-0025', 'eaju@ferr.gt');
 
--- ── usuarios (25) — contraseñas con pgcrypto bcrypt ─────────
+-- ── usuarios (27) — contraseñas con pgcrypto bcrypt ─────────
+-- Un usuario de prueba funcional por cada rol del negocio:
+--   admin     → admin / admin123
+--   gerente   → gerente1 / gerente123
+--   cajero    → cajero1 / cajero123
+--   bodeguero → bodeguero1 / bodega123
+--   reportes  → reportes1 / rep123
 INSERT INTO usuario (username, password_hash, rol) VALUES
 ('admin',      crypt('admin123',   gen_salt('bf',10)), 'admin'),
 ('gerente1',   crypt('gerente123', gen_salt('bf',10)), 'gerente'),
 ('cajero1',    crypt('cajero123',  gen_salt('bf',10)), 'cajero'),
+('bodeguero1', crypt('bodega123',  gen_salt('bf',10)), 'bodeguero'),
+('reportes1',  crypt('rep123',     gen_salt('bf',10)), 'reportes'),
 ('cajero2',    crypt('cajero123',  gen_salt('bf',10)), 'cajero'),
 ('cajero3',    crypt('cajero123',  gen_salt('bf',10)), 'cajero'),
 ('cajero4',    crypt('cajero123',  gen_salt('bf',10)), 'cajero'),

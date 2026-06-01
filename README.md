@@ -1,25 +1,24 @@
-# Proyecto 2 — Base de Datos 1
-## Ferretería La Confianza — Sistema de Inventario y Ventas
+# Proyecto 3 — Base de Datos 1
+## Ferretería La Confianza — Sistema de Inventario y Ventas con Seguridad por Roles
 
 ---
 
 ## Descripción
 
-Aplicación web full-stack para gestión de inventario y ventas de una ferretería.
-Implementa CRUD de productos y clientes, registro transaccional de ventas con descuento automático de stock, y 8 reportes SQL avanzados con exportación a CSV.
+Extensión del Proyecto 2. Agrega seguridad a nivel de base de datos mediante un esquema de 5 roles con permisos granulares, 5 stored procedures con transacciones explícitas, y ORM (Sequelize) para operaciones CRUD. Todo el inventario del Proyecto 2 sigue funcional.
 
 ---
 
-## Stack utilizado
+## Stack
 
-| Capa       | Tecnología                |
-|------------|---------------------------|
-| Frontend   | React 18 + Vite + Nginx   |
-| Backend    | Node.js 18 + Express 4    |
-| Base datos | PostgreSQL 15             |
-| Driver SQL | `pg` (sin ORM)            |
-| Auth       | JWT + pgcrypto (bcrypt)   |
-| Deploy     | Docker Compose            |
+| Capa       | Tecnología                      |
+|------------|---------------------------------|
+| Frontend   | React 18 + Vite + Nginx         |
+| Backend    | Node.js 18 + Express 4          |
+| ORM        | Sequelize 6 (PostgreSQL dialect) |
+| Base datos | PostgreSQL 15                   |
+| Auth       | JWT + pgcrypto (bcrypt)         |
+| Deploy     | Docker Compose                  |
 
 ---
 
@@ -28,84 +27,97 @@ Implementa CRUD de productos y clientes, registro transaccional de ventas con de
 ```
 proyecto2/
 ├── docker-compose.yml
-├── .env                         ← variables de entorno activas
-├── .env.example                 ← plantilla
+├── .env                            ← variables de entorno activas
+├── .env.example                    ← plantilla
 ├── README.md
 ├── backend/
 │   ├── Dockerfile
 │   ├── package.json
 │   └── src/
-│       ├── index.js             ← entry point
-│       ├── db/pool.js           ← conexión PostgreSQL con pg
-│       ├── sql/                 ← queries SQL explícitas
-│       ├── services/            ← lógica de negocio
-│       ├── controllers/         ← manejo HTTP
-│       ├── routes/              ← definición de endpoints
-│       └── middleware/          ← auth JWT + error handler
+│       ├── index.js
+│       ├── db/
+│       │   ├── pool.js             ← conexión pg para raw SQL y SPs
+│       │   └── sequelize.js        ← instancia Sequelize (ORM)
+│       ├── models/                 ← modelos Sequelize
+│       │   ├── Producto.js
+│       │   ├── Cliente.js
+│       │   └── Categoria.js
+│       ├── sql/                    ← queries SQL explícitas (reportes)
+│       ├── services/               ← lógica de negocio (ORM + SPs)
+│       ├── controllers/
+│       ├── routes/                 ← endpoints con auth + requireRole
+│       └── middleware/
+│           ├── auth.middleware.js  ← JWT
+│           ├── role.middleware.js  ← autorización por rol
+│           └── error.middleware.js
 ├── frontend/
-│   ├── Dockerfile               ← build React → Nginx
-│   ├── nginx.conf               ← proxy /api a backend
-│   ├── package.json
+│   ├── Dockerfile
+│   ├── nginx.conf
 │   └── src/
-│       ├── pages/               ← Login, Dashboard, Products, Customers, Sales, Reports
-│       ├── components/          ← Navbar, Alert, Modal
-│       └── services/            ← llamadas axios a la API
+│       ├── pages/                  ← protegidas por RoleRoute
+│       └── components/
 ├── database/
 │   └── init/
-│       ├── 01_schema.sql        ← DDL completo
-│       ├── 02_seed.sql          ← 25+ registros por tabla
-│       └── 03_views_indexes.sql ← vista + 7 índices
+│       ├── 01_schema.sql           ← DDL (5 roles en CHECK de usuario)
+│       ├── 02_seed.sql             ← datos + 1 usuario por cada rol
+│       ├── 03_views_indexes.sql    ← vista + índices
+│       ├── 04_roles_permisos.sql   ← CREATE ROLE + GRANT + REVOKE
+│       └── 05_stored_procedures.sql← 5 stored procedures
 └── docs/
+    ├── roles.md                    ← esquema completo de roles y permisos
     ├── diagrama-er.md
     ├── modelo-relacional.md
     ├── normalizacion.md
-    ├── indices.md
-    └── rubrica-cumplimiento.md
+    └── indices.md
 ```
 
 ---
 
 ## Variables de entorno
 
-El archivo `.env` ya está configurado con los valores requeridos:
-
 ```env
-DB_USER=proy2
+DB_USER=proy3
 DB_PASSWORD=secret
 DB_NAME=tienda_db
 DB_HOST=db
 DB_PORT=5432
-JWT_SECRET=supersecretjwtkey_proy2_2025
+JWT_SECRET=supersecretjwtkey_proy3_2026
 PORT=4000
 ```
 
+> **Importante:** Las credenciales `proy3 / secret` son requeridas por la rúbrica de evaluación.
+
 ---
 
-## Instrucciones para levantar
+## Levantar desde cero
 
-### Prerequisitos
+### Prerequisito
 - Docker Desktop instalado y corriendo
 
-### Levantar el proyecto
-
+### Levantar
 ```bash
-# Desde la carpeta raíz del proyecto (donde está docker-compose.yml)
+# Desde la carpeta raíz del proyecto
 docker compose up --build
 ```
 
-La primera vez descargará imágenes y ejecutará los scripts SQL automáticamente.
-Esperar hasta ver en consola:
+La primera vez ejecuta automáticamente los 5 scripts SQL en orden:
+1. `01_schema.sql` — tablas
+2. `02_seed.sql` — datos de prueba
+3. `03_views_indexes.sql` — vista + índices
+4. `04_roles_permisos.sql` — 5 roles en DBMS con GRANT/REVOKE
+5. `05_stored_procedures.sql` — 5 stored procedures
+
+Esperar hasta ver:
 ```
-proy2_backend  | Backend corriendo en http://localhost:4000
+proy3_backend  | Backend corriendo en http://localhost:4000
 ```
 
-### Detener el proyecto
-
+### Detener
 ```bash
 docker compose down
 ```
 
-Para eliminar también los datos de la base:
+Para eliminar también los datos:
 ```bash
 docker compose down -v
 ```
@@ -114,108 +126,112 @@ docker compose down -v
 
 ## URLs
 
-| Servicio  | URL                         |
-|-----------|-----------------------------|
-| Frontend  | http://localhost:3000       |
-| Backend   | http://localhost:4000       |
-| API Health| http://localhost:4000/api/health |
+| Servicio   | URL                              |
+|------------|----------------------------------|
+| Frontend   | http://localhost:3000            |
+| Backend    | http://localhost:4000            |
+| API Health | http://localhost:4000/api/health |
 
 ---
 
-## Credenciales de prueba
+## Credenciales de prueba — un usuario por cada rol
 
-| Usuario   | Contraseña  | Rol     |
-|-----------|-------------|---------|
-| admin     | admin123    | admin   |
-| gerente1  | gerente123  | gerente |
-| cajero1   | cajero123   | cajero  |
-
----
-
-## Funcionalidades implementadas
-
-- **Login / Logout** con JWT (8h de expiración)
-- **Dashboard** con navegación al menú principal
-- **CRUD Productos**: listar, crear, editar, eliminar; muestra categoría, stock actual y mínimo, alerta de stock bajo
-- **CRUD Clientes**: listar, crear, editar, eliminar
-- **Registro de Ventas**:
-  - Selección de cliente, empleado y método de pago
-  - Agregar múltiples productos con cantidad
-  - Cálculo automático de subtotal y total
-  - Validación de stock (frontend y backend)
-  - Ventas recientes visibles en la misma pantalla
-- **Reportes SQL** (8 reportes + exportación CSV)
-- **Mensajes de éxito y error** visibles en todas las pantallas
+| Usuario | Contraseña | Rol | Acceso |
+|---------|------------|-----|--------|
+| `admin` | `admin123` | Administrador | Todo el sistema |
+| `gerente1` | `gerente123` | Gerente | Catálogo + lectura de ventas |
+| `cajero1` | `cajero123` | Cajero | Ver productos/clientes + registrar ventas |
+| `bodeguero1` | `bodega123` | Bodeguero | Solo ver productos |
+| `reportes1` | `rep123` | Reportes | Solo reportes SQL |
 
 ---
 
-## Reportes SQL implementados
+## I. Seguridad y Roles (55 pts)
 
-| # | Tipo            | Descripción                                  | Endpoint |
-|---|-----------------|----------------------------------------------|----------|
-| 1 | JOIN (3 tablas) | Ventas con cliente y empleado                | GET /api/reports/sales-with-customers-employees |
-| 2 | JOIN + STRING_AGG | Productos con categoría y proveedores      | GET /api/reports/products-with-category-provider |
-| 3 | JOIN (4 tablas) | Detalle completo de todas las ventas         | GET /api/reports/full-sales-detail |
-| 4 | Subquery        | Productos con precio mayor al promedio       | GET /api/reports/products-above-average-price |
-| 5 | EXISTS          | Clientes que han realizado al menos una compra | GET /api/reports/customers-with-sales |
-| 6 | GROUP BY/HAVING | Productos más vendidos (SUM, COUNT)          | GET /api/reports/products-sold-grouped |
-| 7 | CTE (WITH)      | Ranking de productos más vendidos            | GET /api/reports/top-products-cte |
-| 8 | VIEW            | Reporte desde `vista_resumen_ventas`         | GET /api/reports/sales-summary-view |
-| — | CSV Export      | Descarga CSV del reporte 8                   | GET /api/reports/export/sales-summary-csv |
+### 5 Roles en el DBMS
 
----
+Definidos en `database/init/04_roles_permisos.sql` con `CREATE ROLE`, `GRANT` y `REVOKE`:
 
-## Transacción explícita (ventas)
+| Rol DBMS | Descripción |
+|----------|-------------|
+| `rol_admin` | ALL PRIVILEGES en todas las tablas y secuencias |
+| `rol_gerente` | SELECT/INSERT/UPDATE/DELETE en catálogo; SELECT en ventas |
+| `rol_cajero` | SELECT en catálogo; INSERT en ventas; UPDATE de stock |
+| `rol_bodeguero` | SELECT en productos/categorías; UPDATE de stock únicamente |
+| `rol_reportes` | SELECT en todas las tablas y vistas |
 
-El endpoint `POST /api/sales` ejecuta una transacción manual visible en `backend/src/services/sales.service.js`:
+Ver `docs/roles.md` para la tabla completa de permisos por tabla.
 
-```javascript
-await client.query('BEGIN');
-  // 1. Valida stock con SELECT ... FOR UPDATE
-  // 2. Inserta registro en tabla venta
-  // 3. Inserta cada línea en detalle_venta
-  // 4. Descuenta stock_actual de cada producto
-await client.query('COMMIT');
+### Protección de rutas por rol
 
-// En caso de error:
-await client.query('ROLLBACK');
-```
+**Backend (middleware):**
+- `GET /api/products` — todos los roles
+- `POST/PUT /api/products` — admin, gerente
+- `DELETE /api/products/:id` — solo admin
+- `GET /api/customers` — admin, gerente, cajero
+- `POST/PUT/DELETE /api/customers` — admin, gerente
+- `POST /api/sales` — admin, gerente, cajero
+- `GET /api/reports/*` — admin, gerente, reportes
 
-El `FOR UPDATE` bloquea la fila del producto durante la transacción, evitando condiciones de carrera.
+**Frontend (RoleRoute):**
+- Dashboard muestra solo las cards accesibles para el rol
+- Navbar muestra solo los links accesibles
+- Botones Crear/Editar/Eliminar ocultos para roles sin permiso
 
 ---
 
-## Vista SQL
+## II. Stored Procedures y ORM (45 pts)
 
-`vista_resumen_ventas` (creada en `03_views_indexes.sql`):
+### 5 Stored Procedures (invocados desde backend)
 
-```sql
-CREATE OR REPLACE VIEW vista_resumen_ventas AS
-SELECT v.id_venta, v.fecha_hora, v.total, v.metodo_pago,
-       c.nombres || ' ' || c.apellidos AS cliente, c.nit,
-       e.nombres || ' ' || e.apellidos AS empleado, e.puesto,
-       COUNT(dv.id_detalle_venta)   AS num_productos,
-       COALESCE(SUM(dv.cantidad),0) AS total_unidades
-FROM venta v
-JOIN cliente c ON v.id_cliente = c.id_cliente
-JOIN empleado e ON v.id_empleado = e.id_empleado
-LEFT JOIN detalle_venta dv ON v.id_venta = dv.id_venta
-GROUP BY ...
-```
+Definidos en `database/init/05_stored_procedures.sql`, llamados desde los servicios Node.js con `pool.query('CALL sp_nombre(...)')`:
+
+| # | Stored Procedure | Invocado desde |
+|---|-----------------|----------------|
+| 1 | `sp_registrar_venta(id_cliente, id_empleado, metodo_pago, items_json, INOUT id_venta, INOUT error)` | `sales.service.js` |
+| 2 | `sp_crear_producto(nombre, ..., INOUT id_resultado, INOUT error)` | `products.service.js` |
+| 3 | `sp_actualizar_producto(id, nombre, ..., INOUT ok, INOUT error)` | `products.service.js` |
+| 4 | `sp_crear_cliente(nombres, apellidos, ..., INOUT id_cliente, INOUT error)` | `customers.service.js` |
+| 5 | `sp_eliminar_producto(id_producto, INOUT ok, INOUT error)` | `products.service.js` |
+
+**Transacción con ROLLBACK:** `sp_registrar_venta` es un `PROCEDURE` PostgreSQL que ejecuta `COMMIT` al éxito o `ROLLBACK` en cualquier error (stock insuficiente, producto inexistente, etc.).
+
+**Parámetros INOUT + excepciones:** Todos los SPs tienen parámetros `INOUT` de salida y bloque `EXCEPTION WHEN OTHERS THEN ROLLBACK`.
+
+### ORM — Sequelize
+
+Configurado en `backend/src/db/sequelize.js`. Modelos: `Producto`, `Cliente`, `Categoria`.
+
+Operaciones CRUD vía ORM:
+
+| Operación | Método Sequelize | Archivo |
+|-----------|-----------------|---------|
+| Listar productos | `Producto.findAll()` con include Categoria | `products.service.js` |
+| Producto por ID | `Producto.findByPk()` | `products.service.js` |
+| Listar clientes | `Cliente.findAll()` | `customers.service.js` |
+| Cliente por ID | `Cliente.findByPk()` | `customers.service.js` |
+| Actualizar cliente | `Cliente.update()` | `customers.service.js` |
+| Eliminar cliente | `Cliente.destroy()` | `customers.service.js` |
 
 ---
 
-## Exportación CSV
+## Reportes SQL (del Proyecto 2)
 
-El endpoint `GET /api/reports/export/sales-summary-csv` genera un CSV a partir de la vista `vista_resumen_ventas`:
-- Headers tomados de las columnas de la consulta
-- Valores envueltos en comillas (manejo de comas internas)
-- Header HTTP: `Content-Disposition: attachment; filename="resumen_ventas.csv"`
-- En el frontend: fetch con token JWT → blob → descarga automática
+| # | Tipo | Descripción | Endpoint |
+|---|------|-------------|----------|
+| 1 | JOIN 3 tablas | Ventas con cliente y empleado | `GET /api/reports/sales-with-customers-employees` |
+| 2 | JOIN + STRING_AGG | Productos con categoría y proveedores | `GET /api/reports/products-with-category-provider` |
+| 3 | JOIN 4 tablas | Detalle completo de ventas | `GET /api/reports/full-sales-detail` |
+| 4 | Subquery | Productos sobre precio promedio | `GET /api/reports/products-above-average-price` |
+| 5 | EXISTS | Clientes con al menos una compra | `GET /api/reports/customers-with-sales` |
+| 6 | GROUP BY/HAVING | Productos más vendidos | `GET /api/reports/products-sold-grouped` |
+| 7 | CTE (WITH) | Ranking de productos | `GET /api/reports/top-products-cte` |
+| 8 | VIEW | Reporte desde vista_resumen_ventas | `GET /api/reports/sales-summary-view` |
+| — | CSV | Exportación CSV del reporte 8 | `GET /api/reports/export/sales-summary-csv` |
 
 ---
 
 ## Autor
 
 **Esteban de la Peña** — 24171  
-Bases de Datos 1 — Universidad del Valle de Guatemala — 2025
+Bases de Datos 1 — Universidad del Valle de Guatemala — 2026

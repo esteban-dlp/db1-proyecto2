@@ -1,8 +1,12 @@
-const router = require('express').Router();
-const ctrl   = require('../controllers/sales.controller');
-const auth   = require('../middleware/auth.middleware');
+const router      = require('express').Router();
+const ctrl        = require('../controllers/sales.controller');
+const auth        = require('../middleware/auth.middleware');
+const requireRole = require('../middleware/role.middleware');
 
-router.get('/',  auth, ctrl.getRecent);
-router.post('/', auth, ctrl.createSale);
+// Lectura: todos los roles autenticados
+router.get('/', auth, ctrl.getRecent);
+
+// Crear venta: admin, gerente, cajero
+router.post('/', auth, requireRole('admin', 'gerente', 'cajero'), ctrl.createSale);
 
 module.exports = router;

@@ -24,6 +24,17 @@ const SQL = {
     WHERE  id_producto  = $2
   `,
 
+  findById: `
+    SELECT v.id_venta, v.fecha_hora, v.total, v.metodo_pago,
+           v.id_cliente, v.id_empleado,
+           c.nombres || ' ' || c.apellidos AS cliente,
+           e.nombres || ' ' || e.apellidos AS empleado
+    FROM   venta v
+    JOIN   cliente  c ON v.id_cliente  = c.id_cliente
+    JOIN   empleado e ON v.id_empleado = e.id_empleado
+    WHERE  v.id_venta = $1
+  `,
+
   findRecent: `
     SELECT v.id_venta, v.fecha_hora, v.total, v.metodo_pago,
            c.nombres || ' ' || c.apellidos AS cliente,

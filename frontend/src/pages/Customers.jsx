@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useAuth } from '../App.jsx';
 import * as svc from '../services/customers.service.js';
 import Alert from '../components/Alert.jsx';
 import Modal from '../components/Modal.jsx';
@@ -6,6 +7,9 @@ import Modal from '../components/Modal.jsx';
 const EMPTY = { nombres:'', apellidos:'', telefono:'', correo:'', nit:'CF' };
 
 export default function Customers() {
+  const { user } = useAuth();
+  const canWrite = ['admin', 'gerente'].includes(user?.rol);
+
   const [customers, setCustomers] = useState([]);
   const [loading,   setLoading]   = useState(true);
   const [modal,     setModal]     = useState(null);
@@ -22,7 +26,7 @@ export default function Customers() {
     finally { setLoading(false); }
   }
 
-  function showAlert(type, msg) { setAlert({ type, msg }); setTimeout(() => setAlert({type:'',msg:''}), 4000); }
+  function showAlert(type, msg) { setAlert({ type, msg }); setTimeout(() => setAlert({type:'',msg:''}), 5000); }
   function openCreate() { setForm(EMPTY); setModal('create'); }
   function openEdit(c)  { setSelected(c); setForm({ nombres:c.nombres, apellidos:c.apellidos, telefono:c.telefono||'', correo:c.correo||'', nit:c.nit||'CF' }); setModal('edit'); }
   function openDelete(c){ setSelected(c); setModal('delete'); }
@@ -47,7 +51,7 @@ export default function Customers() {
     <div className="page">
       <div className="page-header">
         <h1 className="page-title">👥 Clientes</h1>
-        <button className="btn btn-primary" onClick={openCreate}>+ Nuevo Cliente</button>
+        {canWrite && <button className="btn btn-primary" onClick={openCreate}>+ Nuevo Cliente</button>}
       </div>
 
       <Alert type={alert.type} message={alert.msg} onClose={()=>setAlert({type:'',msg:''})} />
@@ -56,7 +60,12 @@ export default function Customers() {
         {loading ? <p className="text-muted text-center" style={{padding:32}}>Cargando...</p> : (
           <div className="table-wrap">
             <table>
-              <thead><tr><th>ID</th><th>Nombre</th><th>Teléfono</th><th>Correo</th><th>NIT</th><th>Acciones</th></tr></thead>
+              <thead>
+                <tr>
+                  <th>ID</th><th>Nombre</th><th>Teléfono</th><th>Correo</th><th>NIT</th>
+                  {canWrite && <th>Acciones</th>}
+                </tr>
+              </thead>
               <tbody>
                 {customers.map(c=>(
                   <tr key={c.id_cliente}>
@@ -65,12 +74,14 @@ export default function Customers() {
                     <td>{c.telefono||'—'}</td>
                     <td>{c.correo||'—'}</td>
                     <td>{c.nit}</td>
-                    <td>
-                      <div className="flex gap-2">
-                        <button className="btn btn-secondary btn-sm" onClick={()=>openEdit(c)}>✏️ Editar</button>
-                        <button className="btn btn-danger btn-sm"    onClick={()=>openDelete(c)}>🗑️</button>
-                      </div>
-                    </td>
+                    {canWrite && (
+                      <td>
+                        <div className="flex gap-2">
+                          <button className="btn btn-secondary btn-sm" onClick={()=>openEdit(c)}>✏️ Editar</button>
+                          <button className="btn btn-danger btn-sm"    onClick={()=>openDelete(c)}>🗑️</button>
+                        </div>
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>
